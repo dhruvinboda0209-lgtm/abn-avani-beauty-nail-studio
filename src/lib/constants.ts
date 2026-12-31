@@ -54,7 +54,6 @@ export const PRESS_ON_NAIL_CATEGORIES: readonly PressOnNailCategory[] = [
   'Shimmer & Glitter Press-On Nails',
   'Simple Press-On Nails',
   'Premium Press-On Nails',
-  'Custom Press-On Designs',
 ] as const;
 
 export const NAIL_COLOUR_OPTIONS: readonly NailColourOption[] = [
@@ -121,10 +120,10 @@ export const ORDER_TIMELINE_STAGES: ReadonlyArray<{
 ] as const;
 
 export const BEAUTY_SERVICE_CATEGORIES: readonly BeautyServiceCategory[] = [
-  'Bridal Makeup',
+  'Simple Makeup',
+  'HD Makeup',
+  'Concealer Makeup',
   'Party Makeup',
-  'Engagement Makeup',
-  'Basic Makeup',
   'Other Beauty Parlour Services',
   'Custom Beauty Services',
 ] as const;

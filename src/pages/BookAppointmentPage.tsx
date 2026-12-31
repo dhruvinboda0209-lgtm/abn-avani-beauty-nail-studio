@@ -61,29 +61,29 @@ const APPOINTMENT_SERVICE_CARDS: ServiceCardOption[] = [
   {
     category: 'Hair Styling',
     title: 'Hair Styling',
-    subtitle: 'Bridal, Festive & Occasion Hair',
+    subtitle: 'Curls, Hair Straightening & Bun & Braid',
     description:
-      'Structured bridal buns, soft curls, gajra and floral pinning, blow-dry polish, and dupatta draping crafted to hold comfortably.',
+      'Beautiful curls and soft waves, smooth sleek hair straightening, or elegant hair buns and creative braids.',
     image: '/images/services/hair-styling.jpg',
-    fallbackDuration: '60–90 mins',
+    fallbackDuration: '60–75 mins',
   },
   {
     category: 'Nail Extensions',
     title: 'Nail Extensions',
-    subtitle: 'Gel, Acrylic & Custom Nail Art',
+    subtitle: 'Bridal, Cat-Eye, Simple & Customised',
     description:
-      'Lightweight, natural-finish gel and acrylic extensions sculpted in your chosen shape with French tips, cat-eye chrome, or bridal art.',
+      'Bridal, reflective Cat-Eye, minimal Simple, or Customised Nail Extensions shaped and styled to your preferences.',
     image: '/images/services/nail-extensions.jpg',
-    fallbackDuration: '90–120 mins',
+    fallbackDuration: '75–120 mins',
   },
   {
     category: 'Makeup',
     title: 'Makeup',
-    subtitle: 'Bridal, Engagement & Party Glam',
+    subtitle: 'Simple, HD, Concealer & Party Makeup',
     description:
-      'Luminous, skin-true HD bridal, engagement, party, and natural soft-glam artistry tailored to your undertone and lighting.',
+      'Natural everyday Simple Makeup, camera-ready HD Makeup, blended Concealer Makeup, or glamorous Party Makeup.',
     image: '/images/services/makeup-artistry.jpg',
-    fallbackDuration: '60–180 mins',
+    fallbackDuration: '60–120 mins',
   },
 ];
 
@@ -125,6 +125,9 @@ export function BookAppointmentPage() {
 
   const [selectedCategory, setSelectedCategory] =
     useState<BookableServiceCardCategory>(initialCategory);
+  const [selectedServiceSlug, setSelectedServiceSlug] = useState<string>(
+    () => preselectedService?.slug ?? ''
+  );
   const [customerName, setCustomerName] = useState(
     () => profile?.full_name ?? ''
   );
@@ -158,17 +161,21 @@ export function BookAppointmentPage() {
     [selectedCategory]
   );
 
+  const categoryServices = useMemo(
+    () =>
+      publishedServices.filter(
+        (svc) => svc.appointment_category === selectedCategory
+      ),
+    [publishedServices, selectedCategory]
+  );
+
   const matchedDbService = useMemo(() => {
-    if (
-      preselectedService &&
-      preselectedService.appointment_category === selectedCategory
-    ) {
-      return preselectedService;
-    }
-    return publishedServices.find(
-      (svc) => svc.appointment_category === selectedCategory
+    const chosen = categoryServices.find(
+      (svc) => svc.slug === selectedServiceSlug
     );
-  }, [preselectedService, publishedServices, selectedCategory]);
+    if (chosen) return chosen;
+    return categoryServices[0];
+  }, [categoryServices, selectedServiceSlug]);
 
   const dateAvailability = useMemo(
     () => isDateSelectableForStudio(appointmentDate, settings),
@@ -225,6 +232,10 @@ export function BookAppointmentPage() {
 
   function handleSelectServiceCard(category: BookableServiceCardCategory) {
     setSelectedCategory(category);
+    const firstForCat = publishedServices.find(
+      (svc) => svc.appointment_category === category
+    );
+    setSelectedServiceSlug(firstForCat?.slug ?? '');
     setTimeSlot('');
     if (errors.appointment_category) {
       setErrors((prev) => ({ ...prev, appointment_category: undefined }));
@@ -234,11 +245,7 @@ export function BookAppointmentPage() {
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
-    const serviceSnapshot =
-      matchedDbService &&
-      preselectedService?.slug === matchedDbService.slug
-        ? matchedDbService.name
-        : selectedCard.title;
+    const serviceSnapshot = matchedDbService?.name ?? selectedCard.title;
 
     const payload = {
       customer_name: customerName,
@@ -323,7 +330,7 @@ export function BookAppointmentPage() {
           kind: 'general',
           note: [
             `Appointment Request (${receipt.booking_reference})`,
-            `Service: ${receipt.appointment_category}`,
+            `Service: ${receipt.service_title_snapshot} (${receipt.appointment_category})`,
             `Name: ${receipt.customer_name}`,
             `Mobile: ${receipt.customer_phone}`,
             `Email: ${receipt.customer_email}`,
@@ -578,6 +585,44 @@ export function BookAppointmentPage() {
                       {errors.appointment_category}
                     </p>
                   )}
+
+                  {categoryServices.length > 0 && (
+                    <div className="space-y-2.5 rounded-sm border border-brand-hairline bg-ivory/70 p-4">
+                      <p className="text-xs font-semibold uppercase tracking-[0.14em] text-mocha">
+                        Choose Specific {selectedCategory} Option
+                      </p>
+                      <div
+                        role="radiogroup"
+                        aria-label={`Specific ${selectedCategory} option`}
+                        className="grid grid-cols-1 gap-2 sm:grid-cols-2"
+                      >
+                        {categoryServices.map((svc) => {
+                          const isChosen = matchedDbService?.slug === svc.slug;
+                          return (
+                            <button
+                              key={svc.slug}
+                              type="button"
+                              role="radio"
+                              aria-checked={isChosen}
+                              onClick={() => setSelectedServiceSlug(svc.slug)}
+                              className={`flex flex-col items-start rounded-sm border px-3.5 py-2.5 text-left transition-colors cursor-pointer ${
+                                isChosen
+                                  ? 'border-mocha bg-white text-mocha shadow-soft ring-1 ring-champagne'
+                                  : 'border-mocha/20 bg-white/75 text-mocha-light hover:border-mocha hover:text-mocha'
+                              }`}
+                            >
+                              <span className="text-xs font-semibold text-mocha">
+                                {svc.name}
+                              </span>
+                              <span className="mt-0.5 line-clamp-2 text-[11px] leading-snug text-mocha-light">
+                                {svc.description}
+                              </span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
                 </div>
 
                 {/* 2. Customer Details & Complete Address */}
@@ -761,10 +806,11 @@ export function BookAppointmentPage() {
                         Selected Service
                       </dt>
                       <dd className="mt-0.5 font-editorial text-2xl font-semibold text-mocha">
-                        {selectedCard.title}
+                        {matchedDbService?.name ?? selectedCard.title}
                       </dd>
                       <dd className="mt-0.5 text-xs text-mocha-light">
-                        {selectedCard.subtitle}
+                        {selectedCard.title} &bull;{' '}
+                        {matchedDbService?.description ?? selectedCard.subtitle}
                       </dd>
                     </div>
 

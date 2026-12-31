@@ -88,7 +88,7 @@ const SEED_PRODUCTS = [
     slug: 'french-pearl-almond-press-on-nails',
     name: 'Classic Ivory French & Micro-Pearl Almond Set',
     category: 'Press-On Nails',
-    subCategory: 'Custom Press-On Designs',
+    subCategory: 'Simple Press-On Nails',
     description:
       'Sheer milky blush almond press-on nails finished with crisp ivory French tips, micro-pearl arches, and fine champagne gold accents.',
     price: null,
@@ -206,27 +206,39 @@ const SEED_PRODUCTS = [
   },
 ];
 
+const DEPRECATED_SERVICE_SLUGS = [
+  'bridal-hair-styling-draping',
+  'party-occasion-hair-styling',
+  'hair-wash-blowdry-care',
+  'gel-nail-extensions-appointment',
+  'acrylic-nail-extensions-appointment',
+  'bridal-nail-extensions-art-appointment',
+  'bridal-makeup',
+  'engagement-makeup',
+  'basic-makeup',
+];
+
 const SEED_SERVICES = [
   {
-    slug: 'bridal-hair-styling-draping',
-    name: 'Bridal Hair Styling & Floral Setting',
+    slug: 'curls',
+    name: 'Curls',
     appointmentCategory: 'Hair Styling',
-    subCategory: 'Bridal Hair',
+    subCategory: 'Curls',
     description:
-      'Structured bridal buns, soft textured waves, fresh floral/gajra pinning, and secure dupatta setting tailored to your ceremony.',
-    durationMinutes: 90,
+      'Beautiful curls and soft waves styled for everyday looks, parties and special occasions.',
+    durationMinutes: 60,
     availableLocations: ['Rajkot', 'Tankara', 'Morbi'],
     isFeatured: true,
     isPublished: true,
     displayOrder: 1,
   },
   {
-    slug: 'party-occasion-hair-styling',
-    name: 'Party & Occasion Hair Styling',
+    slug: 'hair-straightening',
+    name: 'Hair Straightening',
     appointmentCategory: 'Hair Styling',
-    subCategory: 'Occasion Hair',
+    subCategory: 'Hair Straightening',
     description:
-      'Soft curls, sleek updos, braided accents, and modern reception styling crafted to hold comfortably all evening.',
+      'Smooth, sleek and professionally styled straight hair for a polished look.',
     durationMinutes: 60,
     availableLocations: ['Rajkot', 'Tankara', 'Morbi'],
     isFeatured: false,
@@ -234,69 +246,108 @@ const SEED_SERVICES = [
     displayOrder: 2,
   },
   {
-    slug: 'hair-wash-blowdry-care',
-    name: 'Hair Wash, Blow-Dry & Nourishing Care',
+    slug: 'bun-and-braid',
+    name: 'Bun & Braid',
     appointmentCategory: 'Hair Styling',
-    subCategory: 'Hair Care',
+    subCategory: 'Bun & Braid',
     description:
-      'Refreshing studio cleanse, nourishing hair mask care, and smooth volume blow-dry for effortless shine.',
-    durationMinutes: 60,
-    availableLocations: ['Tankara', 'Morbi'],
+      'Elegant hair buns and creative braid hairstyles for bridal functions, parties and special occasions.',
+    durationMinutes: 75,
+    availableLocations: ['Rajkot', 'Tankara', 'Morbi'],
     isFeatured: false,
     isPublished: true,
     displayOrder: 3,
   },
   {
-    slug: 'gel-nail-extensions-appointment',
-    name: 'Gel Nail Extensions',
+    slug: 'bridal-nail-extensions',
+    name: 'Bridal Nail Extensions',
     appointmentCategory: 'Nail Extensions',
-    subCategory: 'Gel Extensions',
+    subCategory: 'Bridal Nail Extensions',
     description:
-      'Lightweight, natural-feeling hard gel extensions sculpted in almond, coffin, square, or oval shapes with glossy gel polish.',
-    durationMinutes: 90,
+      'Elegant bridal nail extensions with premium finishes and beautiful wedding-inspired nail styling.',
+    durationMinutes: 120,
     availableLocations: ['Rajkot', 'Tankara', 'Morbi'],
     isFeatured: true,
     isPublished: true,
     displayOrder: 4,
   },
   {
-    slug: 'acrylic-nail-extensions-appointment',
-    name: 'Acrylic Nail Extensions',
+    slug: 'cat-eye-nail-extensions',
+    name: 'Cat-Eye Nail Extensions',
     appointmentCategory: 'Nail Extensions',
-    subCategory: 'Acrylic Extensions',
+    subCategory: 'Cat-Eye Nail Extensions',
     description:
-      'Durable structured acrylic extensions built for added length and intricate bridal or festive nail artistry.',
-    durationMinutes: 105,
+      'Stylish magnetic cat-eye nail extensions with a beautiful reflective finish.',
+    durationMinutes: 90,
     availableLocations: ['Rajkot', 'Tankara', 'Morbi'],
     isFeatured: false,
     isPublished: true,
     displayOrder: 5,
   },
   {
-    slug: 'bridal-nail-extensions-art-appointment',
-    name: 'Bridal Nail Extensions & Custom Art',
+    slug: 'simple-nail-extensions',
+    name: 'Simple Nail Extensions',
     appointmentCategory: 'Nail Extensions',
-    subCategory: 'Bridal Extensions',
+    subCategory: 'Simple Nail Extensions',
     description:
-      'Full bridal nail extension session featuring cat-eye chrome, 3D floral or bow art, gold leaf, and pearl accents matched to your attire.',
-    durationMinutes: 120,
+      'Minimal, clean and elegant nail extensions for everyday beauty.',
+    durationMinutes: 75,
     availableLocations: ['Rajkot', 'Tankara', 'Morbi'],
     isFeatured: false,
     isPublished: true,
     displayOrder: 6,
   },
   {
-    slug: 'bridal-makeup',
-    name: 'Bridal Makeup',
-    appointmentCategory: 'Makeup',
-    subCategory: 'Bridal Makeup',
+    slug: 'customised-nail-extensions',
+    name: 'Customised Nail Extensions',
+    appointmentCategory: 'Nail Extensions',
+    subCategory: 'Customised Nail Extensions',
     description:
-      'Luminous, camera-ready HD bridal artistry tailored to your undertone, wedding attire, and lighting with long-wear skin prep.',
-    durationMinutes: 180,
+      'Personalised nail extensions with your preferred colours, shapes, patterns and designs.',
+    durationMinutes: 105,
+    availableLocations: ['Rajkot', 'Tankara', 'Morbi'],
+    isFeatured: false,
+    isPublished: true,
+    displayOrder: 7,
+  },
+  {
+    slug: 'simple-makeup',
+    name: 'Simple Makeup',
+    appointmentCategory: 'Makeup',
+    subCategory: 'Simple Makeup',
+    description:
+      'Natural and elegant makeup with a clean, fresh finish for everyday occasions.',
+    durationMinutes: 60,
+    availableLocations: ['Rajkot', 'Tankara', 'Morbi'],
+    isFeatured: false,
+    isPublished: true,
+    displayOrder: 8,
+  },
+  {
+    slug: 'hd-makeup',
+    name: 'HD Makeup',
+    appointmentCategory: 'Makeup',
+    subCategory: 'HD Makeup',
+    description:
+      'Professional high-definition makeup designed for a smooth, flawless and camera-ready finish.',
+    durationMinutes: 120,
     availableLocations: ['Rajkot', 'Tankara', 'Morbi'],
     isFeatured: true,
     isPublished: true,
-    displayOrder: 7,
+    displayOrder: 9,
+  },
+  {
+    slug: 'concealer-makeup',
+    name: 'Concealer Makeup',
+    appointmentCategory: 'Makeup',
+    subCategory: 'Concealer Makeup',
+    description:
+      'Professional complexion-focused makeup with carefully blended concealer for an even-looking finish.',
+    durationMinutes: 75,
+    availableLocations: ['Rajkot', 'Tankara', 'Morbi'],
+    isFeatured: false,
+    isPublished: true,
+    displayOrder: 10,
   },
   {
     slug: 'party-makeup',
@@ -304,38 +355,12 @@ const SEED_SERVICES = [
     appointmentCategory: 'Makeup',
     subCategory: 'Party Makeup',
     description:
-      'Polished, lightweight glamour for family celebrations, sangeet nights, and festive occasions designed to stay fresh for hours.',
+      'Glamorous party makeup with beautiful eye definition and a polished finish for special occasions.',
     durationMinutes: 90,
     availableLocations: ['Rajkot', 'Tankara', 'Morbi'],
-    isFeatured: true,
-    isPublished: true,
-    displayOrder: 8,
-  },
-  {
-    slug: 'engagement-makeup',
-    name: 'Engagement Makeup',
-    appointmentCategory: 'Makeup',
-    subCategory: 'Engagement Makeup',
-    description:
-      'Radiant rose-gold and champagne tones crafted for ring ceremonies and receptions with soft lashes and refined contour.',
-    durationMinutes: 120,
-    availableLocations: ['Rajkot', 'Tankara', 'Morbi'],
     isFeatured: false,
     isPublished: true,
-    displayOrder: 9,
-  },
-  {
-    slug: 'basic-makeup',
-    name: 'Basic Makeup',
-    appointmentCategory: 'Makeup',
-    subCategory: 'Basic Makeup',
-    description:
-      'Clean, breathable natural finish with soft neutral eye definition, groomed brows, and subtle lip colour for daytime events.',
-    durationMinutes: 60,
-    availableLocations: ['Rajkot', 'Tankara', 'Morbi'],
-    isFeatured: false,
-    isPublished: true,
-    displayOrder: 10,
+    displayOrder: 11,
   },
   {
     slug: 'beauty-parlour-skin-grooming',
@@ -343,12 +368,12 @@ const SEED_SERVICES = [
     appointmentCategory: 'Other Services',
     subCategory: 'Beauty Parlour Services',
     description:
-      'Facial glow care, eyebrow shaping, waxing, and pre-event skin preparation performed with strict studio hygiene.',
+      'Facial glow care, eyebrow shaping, waxing, and pre-event skin preparation.',
     durationMinutes: 60,
     availableLocations: ['Tankara', 'Morbi'],
     isFeatured: false,
     isPublished: true,
-    displayOrder: 11,
+    displayOrder: 12,
   },
   {
     slug: 'custom-bridal-beauty-package',
@@ -356,12 +381,13 @@ const SEED_SERVICES = [
     appointmentCategory: 'Other Services',
     subCategory: 'Custom Services',
     description:
-      'Tailored multi-service package combining nail extensions, hair styling, and bridal or party makeup for your scheduled functions.',
+      'Tailored multi-service package combining nail extensions, hair styling, and makeup for your scheduled functions.',
     durationMinutes: 150,
     availableLocations: ['Rajkot', 'Tankara', 'Morbi'],
     isFeatured: false,
+    is_published: true,
     isPublished: true,
-    displayOrder: 12,
+    displayOrder: 13,
   },
 ];
 
@@ -376,9 +402,20 @@ async function runSeed() {
     await connectDB();
     await Appointment.syncIndexes();
 
+    const updatedPressOnCategories = [
+      'Bridal Press-On Nails',
+      'Cat-Eye Press-On Nails',
+      'Shimmer & Glitter Press-On Nails',
+      'Simple Press-On Nails',
+      'Premium Press-On Nails',
+    ];
+
     await BusinessSettings.updateOne(
       { key: 'default' },
-      { $setOnInsert: { key: 'default' } },
+      {
+        $setOnInsert: { key: 'default' },
+        $set: { pressOnCategories: updatedPressOnCategories },
+      },
       { upsert: true }
     );
 
@@ -392,14 +429,36 @@ async function runSeed() {
       if (res.upsertedCount > 0) insertedProducts += 1;
     }
 
+    // Reassign french-pearl-almond product away from removed Custom Press-On Designs category
+    await Product.updateOne(
+      { slug: 'french-pearl-almond-press-on-nails', subCategory: 'Custom Press-On Designs' },
+      { $set: { subCategory: 'Simple Press-On Nails' } }
+    );
+
+    // Remove deprecated old service listings without modifying historical Appointment documents
+    const deleteRes = await Service.deleteMany({
+      slug: { $in: DEPRECATED_SERVICE_SLUGS },
+    });
+
     let insertedServices = 0;
+    let updatedServices = 0;
     for (const svc of SEED_SERVICES) {
       const seedImageUrl = svc.imageUrl || resolveServiceSeedImage(svc.appointmentCategory);
+      const { is_published: _unused, ...cleanSvc } = svc;
+      void _unused;
       const res = await Service.updateOne(
         { slug: svc.slug },
         {
-          $setOnInsert: {
-            ...svc,
+          $set: {
+            name: cleanSvc.name,
+            appointmentCategory: cleanSvc.appointmentCategory,
+            subCategory: cleanSvc.subCategory,
+            description: cleanSvc.description,
+            durationMinutes: cleanSvc.durationMinutes,
+            availableLocations: cleanSvc.availableLocations,
+            isFeatured: cleanSvc.isFeatured,
+            isPublished: cleanSvc.isPublished,
+            displayOrder: cleanSvc.displayOrder,
             imageUrl: seedImageUrl,
           },
         },
@@ -407,23 +466,13 @@ async function runSeed() {
       );
       if (res.upsertedCount > 0) {
         insertedServices += 1;
-      } else {
-        await Service.updateOne(
-          {
-            slug: svc.slug,
-            $or: [
-              { imageUrl: null },
-              { imageUrl: '' },
-              { imageUrl: { $exists: false } },
-            ],
-          },
-          { $set: { imageUrl: seedImageUrl } }
-        );
+      } else if (res.modifiedCount > 0) {
+        updatedServices += 1;
       }
     }
 
     console.log(
-      `[Seed] Complete. Inserted ${insertedProducts} new products and ${insertedServices} new services (existing records preserved).`
+      `[Seed] Complete. New products: ${insertedProducts}, removed old services: ${deleteRes.deletedCount || 0}, upserted services: ${insertedServices}, updated services: ${updatedServices} (appointments, customers & orders preserved).`
     );
   } catch (err) {
     console.error('[Seed Error]', err.message);

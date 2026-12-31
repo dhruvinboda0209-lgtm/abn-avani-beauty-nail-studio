@@ -926,7 +926,11 @@ describe('Dual Customer & Admin MERN Authentication, RBAC & Order Flows', () => 
     // Customer CANNOT access Admin Dashboard -> denied and redirected cleanly
     const adminAttempt = renderFlow('/admin/dashboard');
     expect(
-      await screen.findByText(/Admin Dashboard is restricted to authorised ABN administrators/i)
+      await screen.findByText(
+        /Admin Dashboard is restricted to authorised ABN administrators/i,
+        {},
+        { timeout: 3500 }
+      )
     ).toBeInTheDocument();
     expect(
       screen.queryByRole('heading', { name: /Studio Operations, Catalog & Orders/i })

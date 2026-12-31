@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Calendar, MessageCircle, ShieldCheck } from 'lucide-react';
+import { Calendar, MessageCircle } from 'lucide-react';
 import { CategoryFilterBar } from '@/components/catalog/CategoryFilterBar';
 import { ServiceCard } from '@/components/catalog/ServiceCard';
 import { Button, LinkButton } from '@/components/ui/Button';
@@ -92,21 +92,8 @@ export function BeautyServicesPage() {
             onCategoryChange={setActiveCategory}
             searchQuery={searchQuery}
             onSearchChange={setSearchQuery}
-            searchPlaceholder="Search hair styling, nail extensions, bridal makeup..."
+            searchPlaceholder="Search curls, hair straightening, cat-eye nails, HD makeup..."
           />
-
-          <div className="flex flex-wrap items-center justify-between gap-4 text-xs text-mocha-light">
-            <span>
-              Showing <strong className="text-mocha">{filteredServices.length}</strong>{' '}
-              {filteredServices.length === 1 ? 'service' : 'services'}
-              {activeCategory !== 'All' ? ` in ${activeCategory}` : ''}
-            </span>
-
-            <span className="inline-flex items-center gap-1.5">
-              <ShieldCheck className="h-4 w-4 text-champagne" />
-              Sanitized Tools &amp; Studio Hygiene
-            </span>
-          </div>
 
           {filteredServices.length === 0 ? (
             <EmptyState
@@ -134,32 +121,6 @@ export function BeautyServicesPage() {
               ))}
             </div>
           )}
-
-          <div className="rounded-sm border border-gold-hairline bg-white p-5 shadow-soft sm:p-8">
-            <div className="flex flex-col justify-between gap-5 md:flex-row md:items-center md:gap-6">
-              <div className="space-y-2">
-                <p className="text-xs font-semibold uppercase tracking-[0.2em] text-champagne">
-                  Complete Wedding &amp; Occasion Care
-                </p>
-                <h2 className="font-editorial text-[22px] font-semibold text-mocha sm:text-3xl">
-                  Booking Bridal Makeup, Hair Styling &amp; Nail Extensions?
-                </h2>
-                <p className="max-w-2xl text-sm text-mocha-light">
-                  Enter your complete address and preferred appointment date in a
-                  clean single-page form to reserve your session.
-                </p>
-              </div>
-              <LinkButton
-                to="/book-appointment?category=Makeup&service=bridal-makeup"
-                variant="gold"
-                size="md"
-                className="w-full sm:w-auto"
-              >
-                <Calendar className="h-4 w-4" />
-                Reserve Bridal Slot
-              </LinkButton>
-            </div>
-          </div>
         </Container>
       </section>
     </>

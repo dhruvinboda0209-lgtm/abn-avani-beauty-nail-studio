@@ -284,6 +284,16 @@ describe('Guest Browsing, Auth Redirect Guards & Public Studio Flows', () => {
       within(serviceGroup).getByRole('radio', { name: /Makeup/i })
     );
 
+    const specificOptionGroup = await screen.findByRole('radiogroup', {
+      name: /Specific Makeup option/i,
+    });
+    expect(
+      within(specificOptionGroup).getByRole('radio', { name: /HD Makeup/i })
+    ).toBeInTheDocument();
+    fireEvent.click(
+      within(specificOptionGroup).getByRole('radio', { name: /HD Makeup/i })
+    );
+
     // Check required address validation
     fireEvent.change(screen.getByLabelText(/Full Name/i), {
       target: { value: 'Nidhi Patel' },
@@ -315,8 +325,67 @@ describe('Guest Browsing, Auth Redirect Guards & Public Studio Flows', () => {
     expect(
       await screen.findByText(/Appointment Request Received/i)
     ).toBeInTheDocument();
+    expect(screen.getByText(/^HD Makeup$/i)).toBeInTheDocument();
     expect(
       screen.getByText(/24 Shanti Niketan, Kalawad Road, Rajkot 360005/i)
     ).toBeInTheDocument();
+  });
+
+  it('6. Shows updated Press-On Nails categories and updated Hair Styling, Nail Extensions & Makeup services cleanly without legacy banners', async () => {
+    const pressView = renderPublicApp('/press-on-nails');
+    expect(
+      await screen.findByRole('tab', { name: 'Simple Press-On Nails' })
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole('tab', { name: 'Custom Press-On Designs' })
+    ).toBeNull();
+    pressView.unmount();
+
+    renderPublicApp('/beauty-services');
+    expect(
+      await screen.findByRole('heading', { name: 'Curls' })
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { name: 'Hair Straightening' })
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { name: 'Bun & Braid' })
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { name: 'Bridal Nail Extensions' })
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { name: 'Cat-Eye Nail Extensions' })
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { name: 'Simple Nail Extensions' })
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { name: 'Customised Nail Extensions' })
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { name: 'Simple Makeup' })
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { name: 'HD Makeup' })
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { name: 'Concealer Makeup' })
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { name: 'Party Makeup' })
+    ).toBeInTheDocument();
+
+    expect(
+      screen.queryByText(/Bridal Hair Styling & Floral Setting/i)
+    ).toBeNull();
+    expect(screen.queryByText(/Gel Nail Extensions/i)).toBeNull();
+    expect(screen.queryByText(/Engagement Makeup/i)).toBeNull();
+    expect(screen.queryByText(/Basic Makeup/i)).toBeNull();
+    expect(screen.queryByText(/Sanitized Tools & Studio Hygiene/i)).toBeNull();
+    expect(
+      screen.queryByText(/Complete Wedding & Occasion Care/i)
+    ).toBeNull();
+    expect(screen.queryByText(/^Showing \d+ services/i)).toBeNull();
   });
 });

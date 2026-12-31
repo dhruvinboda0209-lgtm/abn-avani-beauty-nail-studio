@@ -42,7 +42,6 @@ const businessSettingsSchema = new mongoose.Schema(
         'Shimmer & Glitter Press-On Nails',
         'Simple Press-On Nails',
         'Premium Press-On Nails',
-        'Custom Press-On Designs',
       ],
     },
     mobileCoverCategories: {
@@ -83,7 +82,6 @@ businessSettingsSchema.methods.toClientShape = function () {
           'Shimmer & Glitter Press-On Nails',
           'Simple Press-On Nails',
           'Premium Press-On Nails',
-          'Custom Press-On Designs',
         ],
     mobile_cover_categories: this.mobileCoverCategories?.length
       ? this.mobileCoverCategories

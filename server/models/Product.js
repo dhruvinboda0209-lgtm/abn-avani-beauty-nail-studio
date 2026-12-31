@@ -32,7 +32,7 @@ const productSchema = new mongoose.Schema(
       enum: ['Press-On Nails', 'Mobile Covers'],
       index: true,
     },
-    subCategory: { type: String, trim: true, default: 'Custom Press-On Designs' },
+    subCategory: { type: String, trim: true, default: 'Simple Press-On Nails' },
     description: { type: String, trim: true, maxlength: 1000, default: '' },
     price: { type: Number, min: 0, default: null },
     discountPrice: { type: Number, min: 0, default: null },
@@ -109,7 +109,7 @@ productSchema.methods.toClientShape = function () {
   return {
     ...base,
     category_kind: 'Press-On Nails',
-    category: this.subCategory || 'Custom Press-On Designs',
+    category: this.subCategory || 'Simple Press-On Nails',
     description: this.description || '',
     customisation_charge: this.customisationCharge ?? 0,
     price_label:

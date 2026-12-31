@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   APPOINTMENT_CATEGORIES,
   DEFAULT_BUSINESS_SETTINGS,
+  PRESS_ON_NAIL_CATEGORIES,
 } from '@/lib/constants';
 import {
   generateAvailableTimeSlots,
@@ -54,7 +55,46 @@ describe('ABN Catalog & Service Structure', () => {
     expect(cover?.additional_design).toBeTruthy();
 
     const bridalMakeup = getStudioServiceBySlug('bridal-makeup');
-    expect(bridalMakeup?.appointment_category).toBe('Makeup');
+    expect(bridalMakeup).toBeUndefined();
+
+    expect(PRESS_ON_NAIL_CATEGORIES).toEqual([
+      'Bridal Press-On Nails',
+      'Cat-Eye Press-On Nails',
+      'Shimmer & Glitter Press-On Nails',
+      'Simple Press-On Nails',
+      'Premium Press-On Nails',
+    ]);
+
+    expect(
+      services
+        .filter((s) => s.appointment_category === 'Hair Styling')
+        .map((s) => s.name)
+    ).toEqual(['Curls', 'Hair Straightening', 'Bun & Braid']);
+
+    expect(
+      services
+        .filter((s) => s.appointment_category === 'Nail Extensions')
+        .map((s) => s.name)
+    ).toEqual([
+      'Bridal Nail Extensions',
+      'Cat-Eye Nail Extensions',
+      'Simple Nail Extensions',
+      'Customised Nail Extensions',
+    ]);
+
+    expect(
+      services
+        .filter((s) => s.appointment_category === 'Makeup')
+        .map((s) => s.name)
+    ).toEqual([
+      'Simple Makeup',
+      'HD Makeup',
+      'Concealer Makeup',
+      'Party Makeup',
+    ]);
+
+    const hdMakeup = getStudioServiceBySlug('hd-makeup');
+    expect(hdMakeup?.appointment_category).toBe('Makeup');
   });
 });
 

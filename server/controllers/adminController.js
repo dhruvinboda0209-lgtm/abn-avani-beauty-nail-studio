@@ -456,7 +456,7 @@ export async function createAdminProduct(req, res, next) {
           ? 'Mobile Covers'
           : 'Press-On Nails',
       subCategory:
-        payload.subCategory || payload.category || 'Custom Press-On Designs',
+        payload.subCategory || payload.category || 'Simple Press-On Nails',
       description: String(payload.description || '').trim(),
       price: parsedPrice,
       discountPrice: parsedDiscount,

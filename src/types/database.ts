@@ -13,23 +13,20 @@ export type PressOnNailCategory =
   | 'Cat-Eye Press-On Nails'
   | 'Shimmer & Glitter Press-On Nails'
   | 'Simple Press-On Nails'
-  | 'Premium Press-On Nails'
-  | 'Custom Press-On Designs';
+  | 'Premium Press-On Nails';
 
 export type NailCategory =
   | PressOnNailCategory
-  | 'Gel Nail Extensions'
-  | 'Acrylic Nail Extensions'
-  | 'Bridal Nail Art'
-  | 'Simple Nail Art'
-  | 'Premium Nail Art'
-  | 'Custom Nail Designs';
+  | 'Bridal Nail Extensions'
+  | 'Cat-Eye Nail Extensions'
+  | 'Simple Nail Extensions'
+  | 'Customised Nail Extensions';
 
 export type BeautyServiceCategory =
-  | 'Bridal Makeup'
+  | 'Simple Makeup'
+  | 'HD Makeup'
+  | 'Concealer Makeup'
   | 'Party Makeup'
-  | 'Engagement Makeup'
-  | 'Basic Makeup'
   | 'Other Beauty Parlour Services'
   | 'Custom Beauty Services';
 
