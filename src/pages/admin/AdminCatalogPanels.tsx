@@ -89,6 +89,7 @@ export function AdminProductsSection({
 
   // Common Form State
   const [productName, setProductName] = useState('');
+  const [skuText, setSkuText] = useState('');
   const [description, setDescription] = useState('');
   const [priceText, setPriceText] = useState('');
   const [discountPriceText, setDiscountPriceText] = useState('');
@@ -124,6 +125,7 @@ export function AdminProductsSection({
     setActiveKind(nextKind);
     setEditingId(null);
     setProductName('');
+    setSkuText('');
     setDescription('');
     setPriceText('');
     setDiscountPriceText('');
@@ -141,6 +143,7 @@ export function AdminProductsSection({
     setActiveKind('Mobile Covers');
     setEditingId(cover.id);
     setProductName(cover.name);
+    setSkuText(cover.sku ?? '');
     setMobileModel(cover.mobile_model);
     setAdditionalDesign(cover.additional_design);
     setDescription(cover.additional_design);
@@ -163,6 +166,7 @@ export function AdminProductsSection({
     setActiveKind('Press-On Nails');
     setEditingId(nail.id);
     setProductName(nail.name);
+    setSkuText(nail.sku ?? '');
     setPressOnSubCategory(nail.category);
     setDescription(nail.description);
     setPriceText(nail.price !== null ? String(nail.price) : '');
@@ -261,6 +265,7 @@ export function AdminProductsSection({
     }
 
     const now = new Date().toISOString();
+    const cleanSku = sanitizePlainText(skuText, 40).toUpperCase() || null;
 
     if (activeKind === 'Mobile Covers') {
       const existing = covers.find((c) => c.id === editingId);
@@ -268,6 +273,7 @@ export function AdminProductsSection({
         sanitizePlainText(additionalDesign || description, 180) || cleanName;
       const item: MobileCoverProduct = {
         id: existing?.id ?? `cover-${Date.now()}`,
+        sku: cleanSku,
         slug:
           existing?.slug ?? `${slugify(cleanName)}-${Date.now().toString(36)}`,
         name: cleanName,
@@ -304,6 +310,7 @@ export function AdminProductsSection({
     );
     const nailItem: PressOnNailProduct = {
       id: existingNail?.id ?? `presson-${Date.now()}`,
+      sku: cleanSku,
       slug:
         existingNail?.slug ??
         `${slugify(cleanName)}-${Date.now().toString(36)}`,
@@ -354,7 +361,8 @@ export function AdminProductsSection({
     return covers.filter(
       (c) =>
         c.name.toLowerCase().includes(q) ||
-        c.additional_design.toLowerCase().includes(q)
+        c.additional_design.toLowerCase().includes(q) ||
+        (c.sku ? c.sku.toLowerCase().includes(q) : false)
     );
   }, [covers, searchQuery]);
 
@@ -365,7 +373,8 @@ export function AdminProductsSection({
       (p) =>
         p.name.toLowerCase().includes(q) ||
         p.category.toLowerCase().includes(q) ||
-        p.description.toLowerCase().includes(q)
+        p.description.toLowerCase().includes(q) ||
+        (p.sku ? p.sku.toLowerCase().includes(q) : false)
     );
   }, [pressOns, searchQuery]);
 
@@ -470,6 +479,15 @@ export function AdminProductsSection({
             }
             value={productName}
             onChange={(e) => setProductName(e.target.value)}
+          />
+
+          <TextInput
+            id="admin-product-sku"
+            label="Product SKU (Optional, Unique)"
+            placeholder="e.g. ABN-MC-001"
+            maxLength={40}
+            value={skuText}
+            onChange={(e) => setSkuText(e.target.value.toUpperCase())}
           />
 
           {activeKind === 'Press-On Nails' ? (
@@ -692,6 +710,9 @@ export function AdminProductsSection({
                       <Badge tone={product.is_published ? 'gold' : 'neutral'}>
                         {product.is_published ? 'Published' : 'Hidden'}
                       </Badge>
+                      {product.sku && (
+                        <Badge tone="ivory">SKU: {product.sku}</Badge>
+                      )}
                       {!isCover && (
                         <Badge tone="ivory">
                           {(product as PressOnNailProduct).category}

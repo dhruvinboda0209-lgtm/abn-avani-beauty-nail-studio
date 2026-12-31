@@ -29,7 +29,8 @@ export function MobileCoversPage() {
     return allCovers.filter(
       (cover) =>
         cover.name.toLowerCase().includes(query) ||
-        cover.additional_design.toLowerCase().includes(query)
+        cover.additional_design.toLowerCase().includes(query) ||
+        (cover.sku ? cover.sku.toLowerCase().includes(query) : false)
     );
   }, [allCovers, searchQuery]);
 

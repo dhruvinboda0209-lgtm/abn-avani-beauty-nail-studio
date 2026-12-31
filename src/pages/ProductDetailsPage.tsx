@@ -38,6 +38,7 @@ import {
   calculateProductTotal,
   formatInrPrice,
   getEffectiveProductPrice,
+  getProductDiscountInfo,
   sanitizePlainText,
 } from '@/lib/validation';
 import { buildWhatsAppUrl } from '@/lib/whatsapp';
@@ -193,10 +194,8 @@ function MobileCoverCustomiseView({
     cover.price,
     cover.discount_price
   );
-  const hasCoverDiscount =
-    cover.price !== null &&
-    effectiveUnitPrice !== null &&
-    effectiveUnitPrice < cover.price;
+  const discountInfo = getProductDiscountInfo(cover.price, cover.discount_price);
+  const hasCoverDiscount = Boolean(discountInfo);
   const unitPriceText = formatInrPrice(effectiveUnitPrice, 'Price on Enquiry');
   const numericTotal = calculateProductTotal(
     effectiveUnitPrice,
@@ -371,19 +370,36 @@ function MobileCoverCustomiseView({
             {/* A/B/C/D. Information, Customisation, Pricing & Ordering */}
             <div className="space-y-6 lg:col-span-7">
               <div className="space-y-3">
-                <Badge tone="gold">Traditional Designer Mobile Cover</Badge>
+                <div className="flex flex-wrap items-center gap-2">
+                  <Badge tone="gold">Traditional Designer Mobile Cover</Badge>
+                  {cover.sku && (
+                    <Badge tone="ivory">SKU: {cover.sku}</Badge>
+                  )}
+                  {discountInfo && (
+                    <Badge tone="rose">
+                      {discountInfo.roundedPercentage}% OFF ({discountInfo.exactPercentage}%)
+                    </Badge>
+                  )}
+                </div>
                 <h1 className="font-editorial text-[28px] font-semibold leading-[1.18] text-mocha sm:text-4xl">
                   {cover.name}
                 </h1>
-                <div className="flex flex-wrap gap-6 border-y border-brand-hairline py-3 text-sm">
-                  <div>
+                <div className="flex flex-wrap items-center gap-6 border-y border-brand-hairline py-3 text-sm">
+                  <div className="flex flex-wrap items-baseline gap-2">
                     <span className="text-xs font-semibold uppercase tracking-[0.14em] text-champagne">
-                      Unit Price:
+                      Selling Price:
                     </span>{' '}
-                    <strong className="text-base text-mocha">{unitPriceText}</strong>
+                    <strong className="rounded-xs bg-champagne-soft/60 px-2 py-0.5 text-lg font-bold text-mocha">
+                      {unitPriceText}
+                    </strong>
                     {hasCoverDiscount && (
-                      <span className="ml-2 text-xs text-mocha-light line-through">
+                      <span className="text-sm text-mocha-light line-through">
                         {formatInrPrice(cover.price)}
+                      </span>
+                    )}
+                    {discountInfo && (
+                      <span className="text-xs font-semibold text-dusty-rose">
+                        Save {formatInrPrice(discountInfo.savingsAmount)} ({discountInfo.exactPercentage}% OFF)
                       </span>
                     )}
                   </div>
@@ -478,9 +494,27 @@ function MobileCoverCustomiseView({
 
                 {/* C. Live Pricing Breakdown */}
                 <dl className="space-y-2 rounded-sm border border-brand-hairline bg-ivory p-4 text-sm">
+                  {discountInfo && (
+                    <>
+                      <div className="flex justify-between">
+                        <dt className="text-mocha-light">Original Price</dt>
+                        <dd className="text-mocha-light line-through">
+                          {formatInrPrice(discountInfo.originalPrice)}
+                        </dd>
+                      </div>
+                      <div className="flex justify-between">
+                        <dt className="text-mocha-light">
+                          Discount ({discountInfo.exactPercentage}% / ~{discountInfo.roundedPercentage}% OFF)
+                        </dt>
+                        <dd className="font-semibold text-dusty-rose">
+                          -{formatInrPrice(discountInfo.savingsAmount * safeQty)}
+                        </dd>
+                      </div>
+                    </>
+                  )}
                   <div className="flex justify-between">
-                    <dt className="text-mocha-light">Unit Price</dt>
-                    <dd className="font-medium text-mocha">{unitPriceText}</dd>
+                    <dt className="text-mocha-light">Selling Unit Price</dt>
+                    <dd className="font-semibold text-mocha">{unitPriceText}</dd>
                   </div>
                   <div className="flex justify-between">
                     <dt className="text-mocha-light">Selected Quantity</dt>

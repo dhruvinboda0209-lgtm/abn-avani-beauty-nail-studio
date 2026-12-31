@@ -20,6 +20,7 @@
     "test:run": "vitest run",
     "server:test": "npm --prefix server test",
     "seed": "npm --prefix server run seed",
+    "import:covers": "npm --prefix server run import:covers",
     "setup:admin": "npm --prefix server run setup:admin"
   },
   "dependencies": {

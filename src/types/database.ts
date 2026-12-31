@@ -142,6 +142,7 @@ export interface StudioService {
 
 export interface PressOnNailProduct {
   id: string;
+  sku?: string | null;
   slug: string;
   name: string;
   category: PressOnNailCategory;
@@ -169,6 +170,7 @@ export interface PressOnNailProduct {
 
 export interface MobileCoverProduct {
   id: string;
+  sku?: string | null;
   slug: string;
   name: string;
   mobile_model: string;

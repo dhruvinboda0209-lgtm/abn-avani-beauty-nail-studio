@@ -149,6 +149,14 @@ export function CartPage() {
                                   'Price on Enquiry'
                                 )}
                               </strong>
+                              {item.originalUnitPrice !== null &&
+                                item.originalUnitPrice !== undefined &&
+                                item.unitPrice !== null &&
+                                item.originalUnitPrice > item.unitPrice && (
+                                  <span className="ml-2 text-mocha-light line-through">
+                                    {formatInrPrice(item.originalUnitPrice)}
+                                  </span>
+                                )}
                             </li>
                           </ul>
 

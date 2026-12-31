@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   calculateProductTotal,
   formatInrPrice,
+  getProductDiscountInfo,
   getSafeInternalRedirect,
   isSafeMediaUrl,
   isValidEmail,
@@ -80,5 +81,15 @@ describe('Security and form validation helpers', () => {
     expect(calculateProductTotal(500, 3)).toBe(1500);
     expect(calculateProductTotal(500, 2, 100)).toBe(1200);
     expect(calculateProductTotal(null, 2)).toBeNull();
+
+    expect(getProductDiscountInfo(2000, 1299)).toEqual({
+      originalPrice: 2000,
+      sellingPrice: 1299,
+      savingsAmount: 701,
+      exactPercentage: 35.05,
+      roundedPercentage: 35,
+    });
+    expect(getProductDiscountInfo(2000, 2000)).toBeNull();
+    expect(getProductDiscountInfo(null, 1299)).toBeNull();
   });
 });

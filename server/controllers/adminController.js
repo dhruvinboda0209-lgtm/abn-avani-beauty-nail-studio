@@ -427,12 +427,27 @@ export async function createAdminProduct(req, res, next) {
       candidateSlug = `${candidateSlug}-${Date.now().toString(36)}`;
     }
 
+    const cleanSku =
+      typeof payload.sku === 'string' && payload.sku.trim()
+        ? payload.sku.trim().toUpperCase().slice(0, 40)
+        : undefined;
+    if (cleanSku) {
+      const existingSku = await Product.findOne({ sku: cleanSku }).lean();
+      if (existingSku) {
+        return res.status(409).json({
+          ok: false,
+          message: `A product with SKU "${cleanSku}" already exists.`,
+        });
+      }
+    }
+
     const effectivePrice =
       parsedPrice !== null && parsedDiscount !== null && parsedDiscount < parsedPrice
         ? parsedDiscount
         : parsedPrice;
 
     const created = await Product.create({
+      ...(cleanSku ? { sku: cleanSku } : {}),
       slug: candidateSlug,
       name: String(payload.name || '').trim(),
       category:
@@ -553,6 +568,25 @@ export async function updateAdminProduct(req, res, next) {
 
     existing.name =
       payload.name !== undefined ? String(payload.name).trim() : existing.name;
+    if (payload.sku !== undefined) {
+      const nextSku =
+        typeof payload.sku === 'string' && payload.sku.trim()
+          ? payload.sku.trim().toUpperCase().slice(0, 40)
+          : undefined;
+      if (nextSku && nextSku !== existing.sku) {
+        const duplicateSku = await Product.findOne({
+          sku: nextSku,
+          _id: { $ne: existing._id },
+        }).lean();
+        if (duplicateSku) {
+          return res.status(409).json({
+            ok: false,
+            message: `Another product already uses SKU "${nextSku}".`,
+          });
+        }
+      }
+      existing.sku = nextSku;
+    }
     if (existing.category === 'Press-On Nails' && payload.category) {
       existing.subCategory = payload.category;
     }

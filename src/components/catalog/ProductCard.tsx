@@ -3,7 +3,11 @@ import { Link } from 'react-router-dom';
 import { Badge } from '@/components/ui/Badge';
 import { LinkButton } from '@/components/ui/Button';
 import { SafeImage } from '@/components/ui/SafeImage';
-import { formatInrPrice, getEffectiveProductPrice } from '@/lib/validation';
+import {
+  formatInrPrice,
+  getEffectiveProductPrice,
+  getProductDiscountInfo,
+} from '@/lib/validation';
 import type { PressOnNailProduct } from '@/types';
 
 interface ProductCardProps {
@@ -21,10 +25,8 @@ interface ProductCardProps {
 export function ProductCard({ item }: ProductCardProps) {
   const detailPath = `/press-on-nails/${item.slug}`;
   const effectivePrice = getEffectiveProductPrice(item.price, item.discount_price);
-  const hasDiscount =
-    item.price !== null &&
-    effectivePrice !== null &&
-    effectivePrice < item.price;
+  const discountInfo = getProductDiscountInfo(item.price, item.discount_price);
+  const hasDiscount = Boolean(discountInfo);
   const priceText = formatInrPrice(
     effectivePrice,
     item.price_label ?? 'Price on Enquiry'
@@ -53,6 +55,11 @@ export function ProductCard({ item }: ProductCardProps) {
               Actual ABN Work
             </Badge>
           )}
+          {discountInfo && (
+            <Badge tone="gold" className="bg-white/95 font-semibold text-mocha backdrop-blur-xs">
+              {discountInfo.roundedPercentage}% OFF
+            </Badge>
+          )}
           {isOutOfStock && (
             <Badge tone="rose" className="bg-white/95 backdrop-blur-xs">
               Out of Stock
@@ -78,11 +85,16 @@ export function ProductCard({ item }: ProductCardProps) {
               <dt className="text-xs font-semibold uppercase tracking-[0.12em] text-champagne">
                 Price
               </dt>
-              <dd className="flex items-baseline gap-2 font-semibold text-mocha">
+              <dd className="flex flex-wrap items-baseline justify-end gap-1.5 font-semibold text-mocha">
                 <span>{priceText}</span>
                 {hasDiscount && (
                   <span className="text-xs font-normal text-mocha-light line-through">
                     {formatInrPrice(item.price)}
+                  </span>
+                )}
+                {discountInfo && (
+                  <span className="text-[11px] font-semibold text-dusty-rose">
+                    ({discountInfo.exactPercentage}% OFF)
                   </span>
                 )}
               </dd>

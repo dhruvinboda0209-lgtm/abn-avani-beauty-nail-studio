@@ -10,6 +10,13 @@ const productImageSchema = new mongoose.Schema(
 
 const productSchema = new mongoose.Schema(
   {
+    sku: {
+      type: String,
+      trim: true,
+      uppercase: true,
+      maxlength: 40,
+      default: undefined,
+    },
     slug: {
       type: String,
       required: true,
@@ -54,7 +61,8 @@ const productSchema = new mongoose.Schema(
 );
 
 productSchema.index({ category: 1, isPublished: 1, displayOrder: 1 });
-productSchema.index({ name: 'text', description: 'text', additionalDesign: 'text' });
+productSchema.index({ sku: 1 }, { unique: true, sparse: true });
+productSchema.index({ name: 'text', description: 'text', additionalDesign: 'text', sku: 'text' });
 
 productSchema.methods.toClientShape = function () {
   const effectivePrice =
@@ -67,6 +75,7 @@ productSchema.methods.toClientShape = function () {
 
   const base = {
     id: this._id.toString(),
+    sku: this.sku ?? null,
     slug: this.slug,
     name: this.name,
     price: this.price,

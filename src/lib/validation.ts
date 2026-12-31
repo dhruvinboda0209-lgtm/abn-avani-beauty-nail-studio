@@ -160,6 +160,46 @@ export function getEffectiveProductPrice(
   return price;
 }
 
+export interface ProductDiscountInfo {
+  originalPrice: number;
+  sellingPrice: number;
+  savingsAmount: number;
+  exactPercentage: number;
+  roundedPercentage: number;
+}
+
+/**
+ * Computes discounted savings and percentage breakdown (e.g. ₹2,000 -> ₹1,299 = 35.05%, ~35% OFF).
+ */
+export function getProductDiscountInfo(
+  price: number | null | undefined,
+  discountPrice?: number | null
+): ProductDiscountInfo | null {
+  if (
+    price === null ||
+    price === undefined ||
+    Number.isNaN(price) ||
+    price <= 0 ||
+    discountPrice === null ||
+    discountPrice === undefined ||
+    Number.isNaN(discountPrice) ||
+    discountPrice < 0 ||
+    discountPrice >= price
+  ) {
+    return null;
+  }
+  const savingsAmount = price - discountPrice;
+  const exactPercentage = Number(((savingsAmount / price) * 100).toFixed(2));
+  const roundedPercentage = Math.round(exactPercentage);
+  return {
+    originalPrice: price,
+    sellingPrice: discountPrice,
+    savingsAmount,
+    exactPercentage,
+    roundedPercentage,
+  };
+}
+
 /**
  * Formats an optional INR price safely for display without inventing figures.
  */
