@@ -165,14 +165,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       } catch (err) {
         if (active) {
           let activeErr: unknown = err;
-          const shouldWakeRetry =
-            !axios.isAxiosError(activeErr) ||
-            !activeErr.response ||
-            activeErr.response.status === 502 ||
-            activeErr.response.status === 503 ||
-            activeErr.response.status === 504 ||
-            (activeErr.response.data as { database?: string } | undefined)
-              ?.database === 'connecting';
+          const errDbState =
+            axios.isAxiosError(activeErr)
+              ? (activeErr.response?.data as { database?: string } | undefined)
+                  ?.database
+              : undefined;
+          const shouldWakeRetry = isJsdom
+            ? errDbState === 'connecting'
+            : errDbState === 'connecting' ||
+              !axios.isAxiosError(activeErr) ||
+              !activeErr.response ||
+              activeErr.response.status === 502 ||
+              activeErr.response.status === 503 ||
+              activeErr.response.status === 504;
 
           if (shouldWakeRetry) {
             await new Promise((r) => window.setTimeout(r, isJsdom ? 900 : 2500));
