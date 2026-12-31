@@ -1,0 +1,227 @@
+@import "tailwindcss";
+
+@theme {
+  /* Exact Brand Colour Palette */
+  --color-mocha: #6B4F45;
+  --color-mocha-dark: #543D35;
+  --color-mocha-light: #8A6D62;
+  --color-dusty-rose: #C58D91;
+  --color-dusty-rose-soft: #EEDEE0;
+  --color-champagne: #C6A56B;
+  --color-champagne-soft: #EFE5D1;
+  --color-ivory: #F8F3ED;
+  --color-ivory-warm: #FEF6E9;
+  --color-white: #FFFFFF;
+
+  /* Editorial Typography */
+  --font-display: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+
+  /* Subtle Shadows */
+  --shadow-soft: 0 8px 30px -12px rgba(107, 79, 69, 0.10);
+  --shadow-card: 0 12px 36px -14px rgba(107, 79, 69, 0.12);
+  --shadow-lift: 0 18px 42px -16px rgba(107, 79, 69, 0.18);
+
+  /* Luxury Motion Curves */
+  --ease-abn: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* ============================================================================
+ * LUXURY KEYFRAMES (GPU transform & opacity only — lightweight on mobile)
+ * ========================================================================== */
+@keyframes abn-fade-up {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes abn-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes abn-scale-soft {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes abn-dropdown-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -6px, 0) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes abn-pop-subtle {
+  0% {
+    transform: scale(0.92);
+  }
+  65% {
+    transform: scale(1.06);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes abn-ambient-float {
+  0%, 100% {
+    opacity: 0.55;
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    opacity: 0.85;
+    transform: translate3d(0, -8px, 0);
+  }
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-family: var(--font-sans);
+    background-color: var(--color-ivory);
+    color: var(--color-mocha);
+  }
+
+  h1, h2, h3, h4, .font-editorial {
+    font-family: var(--font-display);
+    letter-spacing: -0.01em;
+  }
+
+  *:focus-visible {
+    outline: 2px solid var(--color-champagne);
+    outline-offset: 2px;
+  }
+}
+
+@layer utilities {
+  .border-brand-hairline {
+    border-color: rgba(107, 79, 69, 0.14);
+  }
+
+  .border-gold-hairline {
+    border-color: rgba(198, 165, 107, 0.35);
+  }
+
+  .abn-page-enter {
+    animation: abn-fade-in 280ms var(--ease-abn) both;
+  }
+
+  .abn-fade-up {
+    animation: abn-fade-up 520ms var(--ease-abn) both;
+  }
+
+  .abn-fade-in {
+    animation: abn-fade-in 320ms ease-out both;
+  }
+
+  .abn-scale-soft {
+    animation: abn-scale-soft 420ms var(--ease-abn) both;
+  }
+
+  .abn-dropdown-enter {
+    animation: abn-dropdown-in 200ms var(--ease-abn) both;
+  }
+
+  .abn-alert-enter {
+    animation: abn-fade-up 280ms var(--ease-abn) both;
+  }
+
+  .abn-pop-subtle {
+    animation: abn-pop-subtle 280ms var(--ease-abn) both;
+  }
+
+  .abn-ambient-glow {
+    animation: abn-ambient-float 9s ease-in-out infinite;
+  }
+
+  /* Hero Editorial Choreography (keeps controls immediately interactive) */
+  .abn-hero-badge {
+    animation: abn-fade-up 480ms var(--ease-abn) both;
+  }
+  .abn-hero-title {
+    animation: abn-fade-up 560ms var(--ease-abn) 60ms both;
+  }
+  .abn-hero-subtitle {
+    animation: abn-fade-up 560ms var(--ease-abn) 130ms both;
+  }
+  .abn-hero-cta {
+    animation: abn-fade-up 540ms var(--ease-abn) 190ms both;
+  }
+  .abn-hero-showcase {
+    animation: abn-scale-soft 620ms var(--ease-abn) 110ms both;
+  }
+
+  /* Luxury Card Lift */
+  .abn-card-lift {
+    transition:
+      transform 320ms var(--ease-abn),
+      box-shadow 320ms var(--ease-abn),
+      border-color 260ms ease;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .abn-card-lift:hover {
+      transform: translate3d(0, -3px, 0);
+      box-shadow: var(--shadow-lift);
+    }
+  }
+
+  /* Desktop Navigation Animated Gold Underline */
+  .abn-nav-link {
+    position: relative;
+    padding-bottom: 4px;
+  }
+  .abn-nav-link::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -2px;
+    height: 1.5px;
+    background-color: var(--color-champagne);
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform 260ms var(--ease-abn);
+  }
+  .abn-nav-link:hover::after,
+  .abn-nav-link[aria-current="page"]::after {
+    transform: scaleX(1);
+  }
+}
+
+/* ============================================================================
+ * REDUCED MOTION ACCESSIBILITY
+ * ========================================================================== */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

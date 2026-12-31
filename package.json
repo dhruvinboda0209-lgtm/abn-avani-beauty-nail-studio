@@ -1,0 +1,50 @@
+{
+  "name": "abn-avani-beauty-nail-studio",
+  "private": true,
+  "version": "1.0.0",
+  "description": "ABN – Avani Beauty and Nail Studio full-stack MERN platform (React, TypeScript, Express, MongoDB Atlas, Cloudinary)",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "server:dev": "npm --prefix server run dev",
+    "server:start": "npm --prefix server start",
+    "dev:full": "concurrently -n FRONTEND,BACKEND -c cyan,magenta \"npm run dev\" \"npm run server:dev\"",
+    "build": "tsc -b && vite build",
+    "typecheck": "tsc -b",
+    "lint": "eslint .",
+    "preview": "vite preview",
+    "test": "vitest",
+    "test:run": "vitest run",
+    "server:test": "npm --prefix server test",
+    "seed": "npm --prefix server run seed",
+    "setup:admin": "npm --prefix server run setup:admin"
+  },
+  "dependencies": {
+    "axios": "^1.13.6",
+    "lucide-react": "^1.96.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-router-dom": "^7.18.8"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@tailwindcss/vite": "^4.3.5",
+    "@testing-library/jest-dom": "^8.0.0",
+    "@testing-library/react": "^16.3.3",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "concurrently": "^9.1.2",
+    "eslint": "^10.17.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "eslint-plugin-react-refresh": "^0.5.8",
+    "globals": "^17.15.1",
+    "jsdom": "^29.1.1",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.79.0",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2"
+  }
+}

@@ -1,0 +1,33 @@
+# Dependencies
+node_modules/
+server/node_modules/
+
+# Build output
+dist/
+dist-ssr/
+build/
+
+# Environment variables (never commit secrets)
+.env
+.env.*
+server/.env
+server/.env.*
+!.env.example
+!server/.env.example
+*.local
+
+# Testing & logs
+coverage/
+*.log
+npm-debug.log*
+server/uploads/
+
+# Editor & OS files
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+
+# Deployment
+.vercel/
+supabase/.temp/
