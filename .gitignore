@@ -6,6 +6,7 @@ server/node_modules/
 dist/
 dist-ssr/
 build/
+.vite/
 
 # Environment variables (never commit secrets)
 .env
@@ -28,6 +29,16 @@ Thumbs.db
 .vscode/*
 !.vscode/extensions.json
 
-# Deployment
+# Deployment & temp cache
 .vercel/
 supabase/.temp/
+
+# Certificates, private keys & database backups
+*.pem
+*.key
+*.p12
+*.pfx
+*.bak
+*.dump
+*.sqlite
+*.db
