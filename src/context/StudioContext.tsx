@@ -96,13 +96,13 @@ export function StudioProvider({ children }: { children: ReactNode }) {
       try {
         const [prodRes, svcRes, setRes] = await Promise.all([
           api.get<{ ok: boolean; products?: ApiProductRecord[] }>('/products', {
-            timeout: 5000,
+            timeout: 45000,
           }),
           api.get<{ ok: boolean; services?: StudioService[] }>('/services', {
-            timeout: 5000,
+            timeout: 45000,
           }),
           api.get<{ ok: boolean; settings?: BusinessSettings }>('/settings', {
-            timeout: 5000,
+            timeout: 45000,
           }),
         ]);
 

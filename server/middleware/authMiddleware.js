@@ -48,6 +48,20 @@ export function signAuthCookie(res, user, { rememberMe = true } = {}) {
     }
   );
   res.cookie(AUTH_COOKIE_NAME, token, getCookieOptions({ rememberMe }));
+  return token;
+}
+
+export function extractAuthToken(req) {
+  const cookieToken = req.cookies?.[AUTH_COOKIE_NAME];
+  if (cookieToken && typeof cookieToken === 'string') {
+    return cookieToken;
+  }
+  const authHeader = req.headers?.authorization;
+  if (typeof authHeader === 'string' && authHeader.startsWith('Bearer ')) {
+    const bearer = authHeader.slice(7).trim();
+    if (bearer) return bearer;
+  }
+  return null;
 }
 
 export function clearAuthCookie(res) {
@@ -58,8 +72,8 @@ export function clearAuthCookie(res) {
 
 export async function requireAuth(req, res, next) {
   try {
-    const token = req.cookies?.[AUTH_COOKIE_NAME];
-    if (!token || typeof token !== 'string') {
+    const token = extractAuthToken(req);
+    if (!token) {
       return res.status(401).json({
         ok: false,
         message: 'Authentication required. Please sign in to continue.',
@@ -101,8 +115,8 @@ export async function requireAuth(req, res, next) {
 
 export async function optionalAuth(req, _res, next) {
   try {
-    const token = req.cookies?.[AUTH_COOKIE_NAME];
-    if (!token || typeof token !== 'string') {
+    const token = extractAuthToken(req);
+    if (!token) {
       req.user = null;
       return next();
     }

@@ -19,7 +19,7 @@ import {
 import { isCloudinaryConfigured } from './config/cloudinary.js';
 import { envStatus } from './config/env.js';
 import { isJwtSecretConfigured } from './middleware/authMiddleware.js';
-import { isSmtpConfigured } from './utils/email.js';
+import { getEmailProvider, isSmtpConfigured } from './utils/email.js';
 import { isRazorpayConfigured } from './utils/razorpay.js';
 import {
   errorHandler,
@@ -86,6 +86,7 @@ export function createApp() {
         return callback(err);
       },
       credentials: true,
+      allowedHeaders: ['Content-Type', 'Authorization'],
     })
   );
 
@@ -141,6 +142,8 @@ export function createApp() {
       dbConfigured,
       jwtConfigured: jwtOk,
       cloudinaryConfigured: isCloudinaryConfigured(),
+      emailConfigured: isSmtpConfigured(),
+      emailProvider: getEmailProvider(),
       smtpConfigured: isSmtpConfigured(),
       razorpayConfigured: isRazorpayConfigured(),
       razorpayMode: isRazorpayConfigured()
@@ -274,9 +277,9 @@ async function startServer() {
   }
 
   const app = createApp();
-  const server = app.listen(port, () => {
+  const server = app.listen(port, '0.0.0.0', () => {
     console.log(
-      `[Server] ABN Express server listening on http://localhost:${port} (CORS allowed: ${getAllowedOrigins().join(', ')})`
+      `[Server] ABN Express server listening on http://0.0.0.0:${port} (CORS allowed: ${getAllowedOrigins().join(', ')})`
     );
   });
 

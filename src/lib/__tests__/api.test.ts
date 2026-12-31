@@ -57,6 +57,24 @@ describe('API Base URL Resolution for Desktop & Mobile LAN', () => {
     expect(['/api', 'http://10.39.149.222:5000/api']).toContain(resolved);
   });
 
+  it('uses configured Render HTTPS backend URL when deployed on Render static site', () => {
+    vi.stubEnv('VITE_API_URL', 'https://abn-studio-api.onrender.com/api');
+    Object.defineProperty(window, 'location', {
+      value: {
+        ...originalLocation,
+        hostname: 'abn-studio-web.onrender.com',
+        protocol: 'https:',
+      },
+      writable: true,
+      configurable: true,
+    });
+
+    expect(getApiBaseUrl()).toBe('https://abn-studio-api.onrender.com/api');
+
+    vi.stubEnv('VITE_API_URL', 'abn-studio-api.onrender.com');
+    expect(getApiBaseUrl()).toBe('https://abn-studio-api.onrender.com/api');
+  });
+
   it('distinguishes invalid credentials, disabled accounts, DB failures, backend downtime, server errors, and network failures', () => {
     expect(
       extractApiError(

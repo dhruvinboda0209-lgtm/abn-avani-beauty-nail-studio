@@ -51,10 +51,11 @@ export async function registerCustomer(req, res, next) {
       termsAcceptedAt: new Date(),
     });
 
-    signAuthCookie(res, created);
+    const token = signAuthCookie(res, created);
 
     return res.status(201).json({
       ok: true,
+      token,
       user: created.toSafeProfile(),
       addresses: created.toSafeAddresses(),
     });
@@ -94,10 +95,11 @@ export async function loginCustomer(req, res, next) {
     }
 
     const rememberMe = req.body.rememberMe !== false;
-    signAuthCookie(res, user, { rememberMe });
+    const token = signAuthCookie(res, user, { rememberMe });
 
     return res.json({
       ok: true,
+      token,
       user: user.toSafeProfile(),
       addresses: user.toSafeAddresses(),
     });
@@ -145,10 +147,11 @@ export async function loginAdmin(req, res, next) {
     }
 
     const rememberMe = req.body.rememberMe !== false;
-    signAuthCookie(res, user, { rememberMe });
+    const token = signAuthCookie(res, user, { rememberMe });
 
     return res.json({
       ok: true,
+      token,
       user: user.toSafeProfile(),
     });
   } catch (err) {

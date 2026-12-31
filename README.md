@@ -180,16 +180,26 @@ npm run build        # Production frontend bundle verification
 
 ---
 
-## Deployment Instructions
+## Deployment Instructions (₹0 Free Tier on Render)
 
-1. **Backend Hosting (Render / Railway / VPS / Cloud Node):**
-   - Deploy the `server/` directory (`npm install` and `npm start`).
-   - Configure all required secret environment variables in the host's dashboard (`MONGODB_URI`, `JWT_SECRET`, `CLIENT_URL`, `NODE_ENV=production`, plus Cloudinary/SMTP/Razorpay keys).
-   - Restrict MongoDB Atlas Network Access to your backend host's outbound IPs where possible.
-2. **Frontend Hosting (Vercel / Netlify / Cloudflare Pages):**
-   - Set `VITE_API_URL` to your deployed backend `/api` URL and `VITE_SITE_URL` to your live domain.
-   - Build command: `npm run build` | Output directory: `dist`.
-   - Included `vercel.json` handles SPA routing and HTTP security headers (`X-Frame-Options`, `CSP`, `HSTS`).
+Included [`render.yaml`](./render.yaml) configures both services on Render's **₹0/month Free Tier**:
+
+1. **Backend Web Service (`abn-studio-api` — Render Free Node Service):**
+   - Root Directory: `server`
+   - Build Command: `npm install`
+   - Start Command: `npm start` (binds to `0.0.0.0:$PORT`)
+   - Health Check Path: `/api/health`
+   - Required Environment Variables: `MONGODB_URI`, `MONGODB_DB_NAME`, `JWT_SECRET`, `JWT_EXPIRES_IN`, `CLIENT_URL` (your Render static site URL), `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `ADMIN_PHONE`, Cloudinary credentials (`CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`), Razorpay keys (`RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`), and HTTPS Email API (`BREVO_API_KEY` or `RESEND_API_KEY` + `EMAIL_FROM`).
+   - **Important for Render Free Tier Email:** Render blocks outbound SMTP ports (`25`, `465`, `587`) on Free Web Services, so password recovery and order notifications automatically use HTTPS Port `443` when `BREVO_API_KEY` or `RESEND_API_KEY` is set.
+   - **MongoDB Atlas Network Access:** Because Render free services use dynamic outbound IPs, allow Render's outbound IPs (or `0.0.0.0/0` in MongoDB Atlas Network Access alongside strong database credentials).
+2. **Frontend Static Site (`abn-studio-web` — Render Always-Free Static Site):**
+   - Root Directory: `.` (repository root)
+   - Build Command: `npm install && npm run build`
+   - Publish Directory: `dist`
+   - Rewrite Rule: `/* -> /index.html` (`Rewrite` for React Router SPA routes)
+   - Required Build Environment Variables:
+     - `VITE_API_URL=https://<your-backend-service>.onrender.com/api`
+     - `VITE_SITE_URL=https://<your-frontend-service>.onrender.com`
 3. **Production Payment Switch:**
    - Test checkout thoroughly using `rzp_test_*` keys first before configuring live `rzp_live_*` Razorpay keys on the backend.
 

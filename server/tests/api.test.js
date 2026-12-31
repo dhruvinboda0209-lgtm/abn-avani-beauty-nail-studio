@@ -1394,4 +1394,103 @@ describe('ABN Express + Mongoose API & Security Verification', () => {
       else process.env.RAZORPAY_KEY_SECRET = prevRzp.secret;
     }
   });
+
+  it('11. Supports Bearer token fallback auth and Render-compatible HTTPS email APIs (Brevo / Resend)', async () => {
+    stubDbConnected();
+    const prevEnv = {
+      BREVO_API_KEY: process.env.BREVO_API_KEY,
+      RESEND_API_KEY: process.env.RESEND_API_KEY,
+      EMAIL_FROM: process.env.EMAIL_FROM,
+      SMTP_HOST: process.env.SMTP_HOST,
+      SMTP_USER: process.env.SMTP_USER,
+      SMTP_PASS: process.env.SMTP_PASS,
+    };
+
+    try {
+      const uid = '65fd11111111111111111111';
+      const userDoc = buildUserDoc({
+        id: uid,
+        fullName: 'Nisha Patel',
+        email: 'nisha@example.com',
+        phone: '9876500112',
+        passwordHash: await bcrypt.hash('Pass1234', 10),
+        role: 'customer',
+      });
+      userDoc.save = async () => userDoc;
+      mock.method(User, 'findById', async (id) =>
+        String(id) === uid ? userDoc : null
+      );
+      mock.method(User, 'findOne', async ({ email }) =>
+        email === 'nisha@example.com' ? userDoc : null
+      );
+
+      // Login returns token alongside HTTP-only cookie; Bearer header authenticates /api/auth/me cleanly
+      const loginStub = mock.method(User, 'findOne', () => ({
+        select: async () => userDoc,
+      }));
+      const loginRes = await request(app).post('/api/auth/login').send({
+        email: 'nisha@example.com',
+        password: 'Pass1234',
+      });
+      assert.equal(loginRes.status, 200);
+      assert.equal(typeof loginRes.body.token, 'string');
+      loginStub.mock.restore();
+
+      const bearerMe = await request(app)
+        .get('/api/auth/me')
+        .set('Authorization', `Bearer ${loginRes.body.token}`);
+      assert.equal(bearerMe.status, 200);
+      assert.equal(bearerMe.body.user.email, 'nisha@example.com');
+
+      // Brevo & Resend HTTPS API delivery over port 443 when SMTP is unset (Render Free Web Service path)
+      delete process.env.SMTP_HOST;
+      delete process.env.SMTP_USER;
+      delete process.env.SMTP_PASS;
+      delete process.env.RESEND_API_KEY;
+      process.env.BREVO_API_KEY = 'xkeysib-test-mock-key-only-123456';
+      process.env.EMAIL_FROM = 'ABN Studio <studio@avanistudio.test>';
+
+      const healthBrevo = await request(app).get('/api/health');
+      assert.equal(healthBrevo.status, 200);
+      assert.equal(healthBrevo.body.emailConfigured, true);
+      assert.equal(healthBrevo.body.emailProvider, 'brevo');
+
+      const fetchedRequests = [];
+      mock.method(globalThis, 'fetch', async (url, init) => {
+        fetchedRequests.push({ url: String(url), init });
+        return new Response(JSON.stringify({ id: 'msg-1', messageId: 'brevo-msg-1' }), {
+          status: 201,
+          headers: { 'Content-Type': 'application/json' },
+        });
+      });
+
+      const userFindOneAgain = mock.method(User, 'findOne', async ({ email }) =>
+        email === 'nisha@example.com' ? userDoc : null
+      );
+      const forgotBrevo = await request(app)
+        .post('/api/auth/forgot-password')
+        .send({ email: 'nisha@example.com' });
+      assert.equal(forgotBrevo.status, 200);
+      assert.equal(fetchedRequests.length, 1);
+      assert.equal(fetchedRequests[0].url, 'https://api.brevo.com/v3/smtp/email');
+
+      // Resend HTTPS API delivery
+      process.env.RESEND_API_KEY = 're_test_mock_key_only_123456';
+      const healthResend = await request(app).get('/api/health');
+      assert.equal(healthResend.status, 200);
+      assert.equal(healthResend.body.emailProvider, 'resend');
+      const forgotResend = await request(app)
+        .post('/api/auth/forgot-password')
+        .send({ email: 'nisha@example.com' });
+      assert.equal(forgotResend.status, 200);
+      assert.equal(fetchedRequests.length, 2);
+      assert.equal(fetchedRequests[1].url, 'https://api.resend.com/emails');
+      userFindOneAgain.mock.restore();
+    } finally {
+      Object.entries(prevEnv).forEach(([k, v]) => {
+        if (v === undefined) delete process.env[k];
+        else process.env[k] = v;
+      });
+    }
+  });
 });

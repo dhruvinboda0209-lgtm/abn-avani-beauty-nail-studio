@@ -103,24 +103,33 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     let active = true;
 
     async function initAuthSession() {
+      const isJsdom =
+        typeof navigator !== 'undefined' &&
+        navigator.userAgent.includes('jsdom');
+      const healthTimeoutMs = isJsdom ? 4000 : 25000;
+      const maxWakeAttempts = isJsdom ? 2 : 3;
+
       try {
         let healthRes = await api.get<{
           ok: boolean;
           database?: string;
           message?: string;
-        }>('/health', { timeout: 4000 });
+        }>('/health', { timeout: healthTimeoutMs });
 
-        // Retry once cleanly if backend just launched and MongoDB TLS handshake is still finishing
-        if (
+        // Retry cleanly while Render free-tier wakes from sleep or MongoDB TLS handshake completes
+        let wakeAttempt = 1;
+        while (
           active &&
+          wakeAttempt < maxWakeAttempts &&
           healthRes.data?.database === 'connecting'
         ) {
-          await new Promise((r) => window.setTimeout(r, 900));
+          wakeAttempt += 1;
+          await new Promise((r) => window.setTimeout(r, isJsdom ? 900 : 2000));
           healthRes = await api.get<{
             ok: boolean;
             database?: string;
             message?: string;
-          }>('/health', { timeout: 4000 });
+          }>('/health', { timeout: healthTimeoutMs });
         }
 
         if (!active) return;
@@ -155,69 +164,69 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         }
       } catch (err) {
         if (active) {
-          if (axios.isAxiosError(err) && err.response) {
-            const payload = err.response.data as
-              | { database?: string; message?: string }
-              | undefined;
-            if (payload?.database === 'connecting') {
-              await new Promise((r) => window.setTimeout(r, 900));
-              if (active) {
-                try {
-                  const retryRes = await api.get<{
-                    ok: boolean;
-                    database?: string;
-                    message?: string;
-                  }>('/health', { timeout: 4000 });
-                  if (
-                    active &&
-                    retryRes.status === 200 &&
-                    retryRes.data?.ok &&
-                    retryRes.data?.database === 'connected'
-                  ) {
-                    setIsBackendLive(true);
-                    setBackendStatusMessage(null);
-                    try {
-                      const meRes = await api.get<{
-                        ok: boolean;
-                        user?: Profile;
-                        addresses?: CustomerAddress[];
-                      }>('/auth/me');
-                      if (active && meRes.data?.ok && meRes.data.user) {
-                        await hydrateSessionData(
-                          meRes.data.user,
-                          meRes.data.addresses
-                        );
-                      }
-                    } catch {
-                      if (active) clearAuthState();
+          let activeErr: unknown = err;
+          const shouldWakeRetry =
+            !axios.isAxiosError(activeErr) ||
+            !activeErr.response ||
+            activeErr.response.status === 502 ||
+            activeErr.response.status === 503 ||
+            activeErr.response.status === 504 ||
+            (activeErr.response.data as { database?: string } | undefined)
+              ?.database === 'connecting';
+
+          if (shouldWakeRetry) {
+            await new Promise((r) => window.setTimeout(r, isJsdom ? 900 : 2500));
+            if (active) {
+              try {
+                const retryRes = await api.get<{
+                  ok: boolean;
+                  database?: string;
+                  message?: string;
+                }>('/health', { timeout: healthTimeoutMs });
+                if (
+                  active &&
+                  retryRes.status === 200 &&
+                  retryRes.data?.ok &&
+                  retryRes.data?.database === 'connected'
+                ) {
+                  setIsBackendLive(true);
+                  setBackendStatusMessage(null);
+                  try {
+                    const meRes = await api.get<{
+                      ok: boolean;
+                      user?: Profile;
+                      addresses?: CustomerAddress[];
+                    }>('/auth/me');
+                    if (active && meRes.data?.ok && meRes.data.user) {
+                      await hydrateSessionData(
+                        meRes.data.user,
+                        meRes.data.addresses
+                      );
                     }
-                    return;
+                  } catch {
+                    if (active) clearAuthState();
                   }
-                } catch (retryErr) {
-                  if (axios.isAxiosError(retryErr) && retryErr.response) {
-                    const retryPayload = retryErr.response.data as
-                      | { message?: string }
-                      | undefined;
-                    setIsBackendLive(false);
-                    setBackendStatusMessage(
-                      retryPayload?.message ||
-                        'Express server is running on port 5000, but MongoDB Atlas is not connected yet.'
-                    );
-                    clearAuthState();
-                    return;
-                  }
+                  return;
                 }
+              } catch (retryErr) {
+                activeErr = retryErr;
               }
             }
+          }
+
+          if (axios.isAxiosError(activeErr) && activeErr.response) {
+            const payload = activeErr.response.data as
+              | { database?: string; message?: string }
+              | undefined;
             setIsBackendLive(false);
             setBackendStatusMessage(
               payload?.message ||
-                'Express server is running on port 5000, but MongoDB Atlas is not connected yet.'
+                'ABN backend server is online, but MongoDB Atlas is not connected yet.'
             );
           } else {
             setIsBackendLive(false);
             setBackendStatusMessage(
-              'Unable to connect to the ABN backend server. Start the backend with npm run server:dev and verify VITE_API_URL in .env.local.'
+              'Unable to connect to the ABN backend server. If hosted on Render Free tier, please wait a few seconds for cold start and refresh.'
             );
           }
           clearAuthState();

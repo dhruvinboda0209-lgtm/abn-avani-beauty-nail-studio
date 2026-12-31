@@ -1,5 +1,30 @@
 import axios from 'axios';
 
+const AUTH_BEARER_STORAGE_KEY = 'abn_session_token';
+
+function readStoredBearerToken(): string | null {
+  if (typeof window === 'undefined') return null;
+  try {
+    const val = window.sessionStorage?.getItem(AUTH_BEARER_STORAGE_KEY)?.trim();
+    return val || null;
+  } catch {
+    return null;
+  }
+}
+
+function writeStoredBearerToken(token: string | null): void {
+  if (typeof window === 'undefined') return;
+  try {
+    if (token && token.trim()) {
+      window.sessionStorage?.setItem(AUTH_BEARER_STORAGE_KEY, token.trim());
+    } else {
+      window.sessionStorage?.removeItem(AUTH_BEARER_STORAGE_KEY);
+    }
+  } catch {
+    // Ignore storage access errors in restricted browsing modes
+  }
+}
+
 export function getApiBaseUrl(): string {
   const configured = (import.meta.env.VITE_API_URL as string | undefined)?.trim();
 
@@ -24,7 +49,21 @@ export function getApiBaseUrl(): string {
   }
 
   if (configured) {
-    return configured.replace(/\/+$/, '');
+    let resolved = configured.replace(/\/+$/, '');
+    if (!/^https?:\/\//i.test(resolved) && !resolved.startsWith('/')) {
+      resolved = `https://${resolved}`;
+    }
+    if (/^https?:\/\//i.test(resolved)) {
+      try {
+        const parsed = new URL(resolved);
+        if (parsed.pathname === '' || parsed.pathname === '/') {
+          resolved = `${resolved}/api`;
+        }
+      } catch {
+        // Keep string as provided if URL parsing fails
+      }
+    }
+    return resolved;
   }
   return import.meta.env.DEV ? '/api' : 'http://localhost:5000/api';
 }
@@ -32,11 +71,43 @@ export function getApiBaseUrl(): string {
 export const api = axios.create({
   baseURL: getApiBaseUrl(),
   withCredentials: true,
-  timeout: 15000,
+  timeout: 50000,
   headers: {
     Accept: 'application/json',
   },
 });
+
+api.interceptors.request.use((config) => {
+  const token = readStoredBearerToken();
+  if (token && config.headers && !config.headers.Authorization) {
+    config.headers.Authorization = `Bearer ${token}`;
+  }
+  return config;
+});
+
+api.interceptors.response.use(
+  (response) => {
+    const reqUrl = String(response.config?.url || '');
+    if (
+      /\/auth\/(login|admin\/login|register)\b/i.test(reqUrl) &&
+      typeof response.data?.token === 'string'
+    ) {
+      writeStoredBearerToken(response.data.token);
+    } else if (/\/auth\/(logout|reset-password)\b/i.test(reqUrl)) {
+      writeStoredBearerToken(null);
+    }
+    return response;
+  },
+  (error) => {
+    if (axios.isAxiosError(error) && error.response?.status === 401) {
+      const reqUrl = String(error.config?.url || '');
+      if (/\/auth\/me\b/i.test(reqUrl)) {
+        writeStoredBearerToken(null);
+      }
+    }
+    return Promise.reject(error);
+  }
+);
 
 export function isConnectivityOrServerOutage(error: unknown): boolean {
   if (!axios.isAxiosError(error)) return false;
